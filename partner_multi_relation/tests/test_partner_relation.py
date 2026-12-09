@@ -189,9 +189,9 @@ class TestPartnerRelation(TestPartnerRelationCommon):
         domain = self._get_domain_from_logged_result(result)
         self.assertFalse("warning" in result)
         self.assertTrue("left_partner_id" in domain)
-        self.assertEqual(domain["left_partner_id"], [])
+        self.assertFalse(domain["left_partner_id"])
         self.assertTrue("right_partner_id" in domain)
-        self.assertEqual(domain["right_partner_id"], [])
+        self.assertFalse(domain["right_partner_id"])
 
     def test_empty_type_id(self):
         """Test type_id_display empty if type_id empty."""
@@ -228,16 +228,17 @@ class TestPartnerRelation(TestPartnerRelationCommon):
         )
         result = relation._onchange_type_id()
         domain = self._get_domain_from_logged_result(result)
-        self.assertEqual(domain["left_partner_id"], [])
-        self.assertEqual(domain["right_partner_id"], [])
+        self.assertFalse(domain["left_partner_id"])
+        self.assertFalse(domain["right_partner_id"])
 
     def test_onchange_type_id_company2person(self):
         """Test on_change_type_id with company 2 person relation."""
         relation = self.company2person_relation
         result = relation._onchange_type_id()
         domain = self._get_domain_from_logged_result(result)
-        self.assertTrue(("is_company", "=", True) in domain["left_partner_id"])
-        self.assertTrue(("is_company", "=", False) in domain["right_partner_id"])
+        # Domains are stored as JSON, so leaves come back as lists, not tuples.
+        self.assertTrue(["is_company", "=", True] in domain["left_partner_id"])
+        self.assertTrue(["is_company", "=", False] in domain["right_partner_id"])
 
     def test_onchange_type_id_needing_categories(self):
         """Test on_change_type_id with relation needing categories."""
@@ -253,10 +254,10 @@ class TestPartnerRelation(TestPartnerRelationCommon):
         result = relation_ngo_volunteer._onchange_type_id()
         domain = self._get_domain_from_logged_result(result)
         self.assertTrue(
-            ("category_id", "=", self.category_01_ngo.id) in domain["left_partner_id"]
+            ["category_id", "=", self.category_01_ngo.id] in domain["left_partner_id"]
         )
         self.assertTrue(
-            ("category_id", "=", self.category_02_volunteer.id)
+            ["category_id", "=", self.category_02_volunteer.id]
             in domain["right_partner_id"]
         )
 
@@ -299,7 +300,7 @@ class TestPartnerRelation(TestPartnerRelationCommon):
         # 2. Test call with company 2 person relation
         relation = self.company2person_relation
         domain = relation._onchange_partner()["domain"]
-        self.assertTrue(("left_partner_type", "=", "c") in domain["type_id"])
+        self.assertTrue(["left_partner_type", "=", "c"] in domain["type_id"])
         # 3. Test with invalid or impossible combinations
         relation_nobody = self._get_empty_relation()
         relation_nobody.left_partner_id = self.partner_02_company
